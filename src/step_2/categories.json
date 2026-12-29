@@ -2,8 +2,8 @@
   {
     "name": "socio_economic_position",
     "display_name": "Socio-economic position",
-    "data": "data/nli_dataset_socio_economic_position.csv",
-    "hub_repo": "selsar/cv_socio_economic_position",
+    "data": "socio_economic_position/fold_3_human_vs_model.csv",
+    "hub_repo": "selsar/cv_socio_economic_position_v3",
     "epochs": 3,
     "labels": [
       "lower class",
@@ -17,9 +17,9 @@
   {
     "name": "labor_market_position",
     "display_name": "Labor market position",
-    "data": "data/nli_dataset_labor_market_position.csv",
-    "hub_repo": "selsar/cv_labor_market_position",
-    "epochs": 4,
+    "data": "labor_market_position/fold_2_human_vs_model.csv",
+    "hub_repo": "selsar/cv_labor_market_position_v3",
+    "epochs": 3,
     "labels": [
       "wage and salary earners",
       "civil servants",
@@ -35,8 +35,8 @@
   {
     "name": "age_and_family_status",
     "display_name": "Age and family status",
-    "data": "data/nli_dataset_age_and_family_status.csv",
-    "hub_repo": "selsar/cv_age_family_status",
+    "data": "age_family_status/fold_2_human_vs_model.csv",
+    "hub_repo": "selsar/cv_age_family_status_v3",
     "epochs": 3,
     "labels": [
       "parents and families",
@@ -51,9 +51,9 @@
   {
     "name": "identities",
     "display_name": "Gender, sexuality, and sociocultural characteristics",
-    "data": "data/nli_dataset_identities.csv",
-    "hub_repo": "selsar/cv_identities",
-    "epochs": 4,
+    "data": "identities_minority_majority_status/fold_4_human_vs_model.csv",
+    "hub_repo": "selsar/cv_identities_v3",
+    "epochs": 3,
     "labels": [
       "men",
       "women",
@@ -71,9 +71,9 @@
   {
     "name": "profession",
     "display_name": "Profession",
-    "data": "data/nli_dataset_profession.csv",
-    "hub_repo": "selsar/cv_profession",
-    "epochs": 4,
+    "data": "profession/fold_3_human_vs_model.csv",
+    "hub_repo": "selsar/cv_profession_v3",
+    "epochs": 3,
     "labels": [
       "athletes",
       "authors and artists",
@@ -94,9 +94,9 @@
   {
     "name": "social_roles_and_behavior",
     "display_name": "Social roles and behavior",
-    "data": "data/nli_dataset_social_roles_and_behavior.csv",
-    "hub_repo": "selsar/cv_social_roles_and_behavior_wo_volunteers",
-    "epochs": 4,
+    "data": "social_roles_behavior/fold_1_human_vs_model.csv",
+    "hub_repo": "selsar/cv_social_roles_behavior_v3",
+    "epochs": 3,
     "labels": [
       "consumers and clients",
       "car drivers",
@@ -107,9 +107,9 @@
   {
     "name": "social_deviance",
     "display_name": "Social deviance",
-    "data": "data/nli_dataset_social_deviance.csv",
-    "hub_repo": "selsar/cv_social_deviance",
-    "epochs": 4,
+    "data": "social_deviance/fold_3_human_vs_model.csv",
+    "hub_repo": "selsar/cv_social_deviance_v3",
+    "epochs": 3,
     "labels": [
       "extremists",
       "terrorists, rebels, revolutionaries and/or movements of armed resistance",
@@ -120,9 +120,9 @@
   {
     "name": "real_estate_ownership",
     "display_name": "Real estate ownership",
-    "data": "data/nli_dataset_real_estate_ownership.csv",
-    "hub_repo": "selsar/cv_real_estate_ownership",
-    "epochs": 4,
+    "data": "real_estate_ownership/fold_3_human_vs_model.csv",
+    "hub_repo": "selsar/cv_real_estate_ownership_v3",
+    "epochs": 3,
     "labels": [
       "real-estate owners",
       "tenants",

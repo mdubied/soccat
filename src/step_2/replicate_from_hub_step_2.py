@@ -144,7 +144,7 @@ def per_group_metrics(df: pd.DataFrame, prob_entail: np.ndarray, group_col: str)
 def replicate_category(cat: dict, data_root: str, out_root: str, batch_size: int = 32):
     name       = cat["name"]
     hub_repo   = cat["hub_repo"]
-    data_path  = os.path.join(data_root, os.path.basename(cat["data"]))
+    data_path  = os.path.join(data_root, cat["data"])
     out_dir    = os.path.join(out_root, name)
     os.makedirs(out_dir, exist_ok=True)
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Convert complete_merged_annotations → NLI pair CSVs per category
-=================================================================
-Reads the full 9,639-sentence annotation file. For each sentence × label
+Convert annotations_ground_truth → NLI pair CSVs per category
+==============================================================
+Reads the annotation file and keeps the 7,234 sentences with a group
+(target_abroad = 1 and no-group sentences removed). For each sentence × label
 in each of the 8 taxonomy categories, writes one row:
 
     nli_label = 0  →  entailment   (sentence mentions this group)
@@ -240,6 +241,8 @@ print("Loading data...")
 df = pd.read_csv(INPUT_FILE)
 df["date"] = pd.to_datetime(df["date"], errors="coerce")
 df["year"] = pd.to_numeric(df["year"], errors="coerce").astype("Int64")
+df = df[df["target_abroad"].fillna(0) != 1]
+df = df[df["specific_group_new"].fillna("").astype(str).str.strip() != ""]
 print(f"  {len(df):,} sentences | outlets: {sorted(df['outlet'].dropna().unique())}")
 print(f"  Years: {int(df['year'].min())}–{int(df['year'].max())}")
 

@@ -33,6 +33,7 @@ CSV or XLSX with required columns:
 
 import argparse
 import csv
+import inspect
 import json
 import os
 import random
@@ -334,6 +335,11 @@ def run_cv(pairs: pd.DataFrame, cfg: Config):
         raise RuntimeError("No positive (entailment=0) rows; cannot stratify.")
 
     fold_map = iterative_stratified_kfold(pos_long, labels, cfg.k_folds, seed=cfg.seed)
+    no_pos_ids = [sid for sid in pairs["sentence_id"].unique() if sid not in set(fold_map["sentence_id"])]
+    random.Random(cfg.seed).shuffle(no_pos_ids)
+    fold_map = pd.concat([fold_map, pd.DataFrame({
+        "sentence_id": no_pos_ids, "fold": [i % cfg.k_folds for i in range(len(no_pos_ids))]
+    })], ignore_index=True)
     fold_map.to_csv(os.path.join(cfg.out_dir, "cv_sentence_folds.csv"), index=False)
     export_fold_shares(
         pos_long, fold_map,
@@ -368,7 +374,7 @@ def run_cv(pairs: pd.DataFrame, cfg: Config):
             problem_type="single_label_classification",
         )
         model = AutoModelForSequenceClassification.from_pretrained(
-            cfg.model_name, config=config, ignore_mismatched_sizes=True
+            cfg.model_name, config=config, ignore_mismatched_sizes=True, torch_dtype=torch.float32
         )
 
         training_args = TrainingArguments(
@@ -385,16 +391,19 @@ def run_cv(pairs: pd.DataFrame, cfg: Config):
             seed                  = cfg.seed,
             report_to             = [],
             logging_steps         = 50,
+            fp16                  = False,
+            bf16                  = False,
         )
+        tok_kwarg = "processing_class" if "processing_class" in inspect.signature(Trainer.__init__).parameters else "tokenizer"
 
         trainer = Trainer(
             model            = model,
             args             = training_args,
             train_dataset    = ds_train,
             eval_dataset     = ds_test,
-            tokenizer        = tokenizer,
             data_collator    = DataCollatorWithPadding(tokenizer=tokenizer),
             compute_metrics  = compute_metrics_fn,
+            **{tok_kwarg: tokenizer},
         )
         trainer.train()
 

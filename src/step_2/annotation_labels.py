@@ -91,7 +91,7 @@ NORMALISE: dict[str, str | None] = {
     'ceos and corporate leaders': 'CEOs and corporate leaders',
     'enterprises': 'entrepreneurs', 'large enterprises': 'entrepreneurs',
     'small- and middle-size enterprises': 'entrepreneurs', 'specific sector': 'entrepreneurs',
-    'entrepreneurs (smes)': 'entrepreneurs', 'entrepreneurs (large enterprises)': 'entrepreneurs',
+    'entrepreneurs (smes)': 'entrepreneurs', 'entrepreneurs (large enterprises)': 'CEOs and corporate leaders',
     'entrepreneurs in [specific] sector': 'entrepreneurs',
     'minors, including children and pupils': 'minors',
     'youth, including students and apprentices': 'youth',
@@ -123,6 +123,7 @@ NORMALISE: dict[str, str | None] = {
     'territorial language minorities': 'others',  # (as specific_group_new)
     'other minorities': 'multiple (or other) religious or minority groups',
     'other minorities / religious groups': 'multiple (or other) religious or minority groups',
+    'multiple (or other specific) religious or minority groups': 'multiple (or other) religious or minority groups',
     'disabled': 'disabled people',
     'other profession': 'other professions',
     'scientists': 'scientists and professors', 'professors': 'scientists and professors',
