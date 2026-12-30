@@ -66,6 +66,18 @@ COND_STYLE = {
     "cross_matched": dict(marker="s", color="#909090", offset=-0.17),
 }
 
+# training language of each curve, written next to it in figure 2 (in addition
+# to the legend); position of the left edge, mid-height, in data coordinates
+# (Q1 = 0, Q2 = 1), set by hand: check it if the data change
+TRAIN_LABEL = {
+    "de2fr": {"within_matched": "Trained on French", "cross_matched": "Trained on German"},
+    "fr2de": {"within_matched": "Trained on German", "cross_matched": "Trained on French"},
+}
+TRAIN_LABEL_POS = {   # grey label lower in the German panel, where its line starts lower
+    "de2fr": {"within_matched": (0.2, 0.89), "cross_matched": (0.2, 0.405)},
+    "fr2de": {"within_matched": (0.2, 0.89), "cross_matched": (0.2, 0.365)},
+}
+
 # Grey out labels whose smaller French/German positive count is below this
 # (the notebook's MIN_POS "reportable" flag). None = no greying.
 GREY_BELOW_MIN_POS = None
@@ -406,6 +418,8 @@ for ax, direction in zip(axes, DIRS):
         b = binned[(binned.direction == direction) & (binned.condition == cond)].set_index("bin").reindex(x)
         ax.errorbar(x + off, b.recall, yerr=[b.recall - b.lo, b.hi - b.recall], color=st["color"],
                     marker=st["marker"], ms=4, lw=1.2, capsize=0)
+        ax.text(*TRAIN_LABEL_POS[direction][cond], TRAIN_LABEL[direction][cond], color=st["color"],
+                fontsize=7, ha="left", va="center")
     ax.set_xticks(x)
     ax.set_xticklabels(xt)
     ax.set_xlim(-0.4, N_QUANT - 0.6)
@@ -417,7 +431,7 @@ for ax, direction in zip(axes, DIRS):
 axes[0].set_ylabel("Recall")
 fig.supxlabel("Similarity to the nearest same-label training mention (quartile)", fontsize=8)
 fig.legend(handles=legend_handles(), loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
-fig.tight_layout(rect=(0, 0, 1, 0.92))
+fig.tight_layout(rect=(0, -0.065, 1, 0.92))   # negative bottom: panels closer to the shared x label
 out = os.path.join(OUTPUT_DIR, "step_2_cross_language_similarity.pdf")
 fig.savefig(out)
 plt.close(fig)
