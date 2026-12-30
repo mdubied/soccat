@@ -92,6 +92,18 @@ LINESTYLES = {"SOCCAT": "-", "LLM": "--", "Dictionary": ":"}
 MARKERS = {"SOCCAT": "o", "LLM": "s", "Dictionary": "^"}
 DODGE = 0.12          # horizontal offset between models, so error bars don't overlap
 SEEN_GAP = 0.6        # extra space between the last bin and the seen reference
+# Special layout of the main-text figure (variant ""): model names next to the lines
+# and a stacked legend inside the right part. Variants not listed here (appendix
+# figures) keep the simple layout: legend above the axes, no line labels.
+# All positions are in data coordinates (Q1 = 0, Q2 = 1, ...; y = recall), set by
+# hand to stay clear of the lines and error bars; check them if the data change.
+LAYOUTS = {
+    "": {
+        "line_labels": {"SOCCAT": (0.21, 0.48), "LLM": (0.21, 0.745), "Dictionary": (0.21, 0.358)},  # left edge
+        "divider": 4.8,          # x of the vertical dotted line
+        "legend": (5.6, 0.88),   # bottom centre of the legend: above the pooled markers
+    },
+}
 
 N_EXAMPLES = 2        # examples per bin in panel B
 MAX_EXAMPLE_CHARS = 22
@@ -212,7 +224,9 @@ def pick_examples(pairs_df, b):
     return pd.DataFrame(picked)
 
 
-def plot_recall(ax, recall_df, third_line="share", pooled_name="Not seen", compact=False, legend=True):
+def plot_recall(ax, recall_df, third_line="share", pooled_name="Not seen", compact=False, legend=True,
+                layout=None):
+    layout = layout or {}
     bins = bin_order(recall_df)
     xs = x_positions(bins)
     n_q = sum(b not in REFERENCES for b in bins)
@@ -226,8 +240,11 @@ def plot_recall(ax, recall_df, third_line="share", pooled_name="Not seen", compa
         ax.vlines(x, d["ci_low"], d["ci_high"], color=COLORS[model], linewidth=0.8, zorder=2)
         ax.plot(x, d["recall"], linestyle="none", marker=MARKERS[model], markersize=4.5,
                 color=COLORS[model], markeredgecolor="white", markeredgewidth=0.6, zorder=3)
+    for model, (x, y) in layout.get("line_labels", {}).items():
+        ax.text(x, y, model, color=COLORS[model], fontsize=8, ha="left", va="center", zorder=4)
 
-    ax.axvline(xs[bins[n_q - 1]] + (1 + SEEN_GAP) / 2, color="grey", linestyle=":", linewidth=1.0, alpha=0.8, zorder=0)
+    divider = layout.get("divider", xs[bins[n_q - 1]] + (1 + SEEN_GAP) / 2)
+    ax.axvline(divider, color="grey", linestyle=":", linewidth=1.0, alpha=0.8, zorder=0)
     rows = recall_df.drop_duplicates("bin").set_index("bin").loc[bins].reset_index()
     ax.set_xticks([xs[b] for b in bins])
     ax.set_xticklabels([tick_label(r, third_line, pooled_name, compact) for _, r in rows.iterrows()],
@@ -252,7 +269,16 @@ def plot_recall(ax, recall_df, third_line="share", pooled_name="Not seen", compa
                for m in MODELS if m in set(recall_df["model"])]
     # above the axes, in one row: inside, it covers low reference markers
     # (e.g. SOCCAT/dictionary on no-overlap pairs, near 0.2/0.0 at the bottom right)
-    if legend:
+    if legend and "legend" in layout:
+        # stacked, above the pooled markers; markers only (the right part has no
+        # lines, and the lines on the left are labelled directly), names in colour
+        for h in handles:
+            h.set_linestyle("none")
+        ax.legend(handles=handles, labelcolor="linecolor", fontsize=8, loc="lower center", bbox_to_anchor=layout["legend"],
+                  bbox_transform=ax.transData, handlelength=1.0, handletextpad=0.4, labelspacing=0.2,
+                  borderpad=0.1, borderaxespad=0, frameon=True, facecolor="white", edgecolor="none",
+                  framealpha=1)  # white background: hides the gridline at 1.0
+    elif legend:
         ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower center",
                   bbox_to_anchor=(0.5, 1.0), ncol=len(handles), handlelength=2.5)
     return handles
@@ -297,7 +323,8 @@ def plot_examples(ax, pairs_df, recall_df):
         y -= row_h * 0.2
 
 
-def plot_proximity(recall_df, pairs_df, save_path, third_line="share", pooled_name="Not seen", total_n=None):
+def plot_proximity(recall_df, pairs_df, save_path, third_line="share", pooled_name="Not seen", total_n=None,
+                   layout=None):
     su.configure_fonts()
 
     figure_cm = FIGURE_CM if SHOW_EXAMPLES else FIGURE_CM_SINGLE
@@ -308,7 +335,7 @@ def plot_proximity(recall_df, pairs_df, save_path, third_line="share", pooled_na
         plot_examples(ax_ex, pairs_df, recall_df)
     else:
         fig, ax = plt.subplots(figsize=(fig_w, fig_h))
-    plot_recall(ax, recall_df, third_line, pooled_name)
+    plot_recall(ax, recall_df, third_line, pooled_name, layout=layout)
 
     plt.tight_layout()
     if total_n:
@@ -415,7 +442,7 @@ def main():
         suffix = f"_{variant}" if variant else ""
         recall_df = pd.read_csv(OUTPUT_DIR / f"recall_by_proximity_bin{suffix}.csv")
         plot_proximity(recall_df, pairs_df, OUTPUT_DIR / f"semantic_proximity{suffix}.pdf",
-                       third_line, pooled_name, total_status_n(variant))
+                       third_line, pooled_name, total_status_n(variant), LAYOUTS.get(variant))
     for suffix, panels in COMBINED.items():
         dfs = [(pd.read_csv(OUTPUT_DIR / f"recall_by_proximity_bin_{v}.csv"), title) for v, title in panels]
         out = OUTPUT_DIR / ("semantic_proximity_partial_no_overlap" + (f"_{suffix}" if suffix else "") + ".pdf")
